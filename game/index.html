@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>ORBITBREAKER</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #060910; display: grid; place-items: center; width: 100vw; height: 100dvh; overflow: hidden }
+  canvas { display: block; width: min(100vw, 160dvh); height: auto; aspect-ratio: 8 / 5; touch-action: none }
+</style>
+<canvas id="cabinet" width="1280" height="800" aria-label="Orbitbreaker. Enter starts. A and D or left and right steer. Space or click fires. Hold then release to charge. R restarts after a run. M toggles sound."></canvas>
+<script type="module" src="./src/main.js"></script>
+</html>
