@@ -21,6 +21,7 @@ EXCLUDE_TOP = {"out", "out2", ".git", ".verify"}
 EXCLUDE_FILES = {
     "requirements.json", "gamedev-skills-review.md", "BUILD-PROMPT.md",
     "launch-sol.sh", "wait-sol.sh", "wait-sol.out", "sol-build-1.log",
+    "transcripts.tar.gz",
 }
 BRANCH = "main"
 
