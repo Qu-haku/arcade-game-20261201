@@ -1,4 +1,4 @@
-import { HEIGHT, ORBIT, PALETTE as C, POWERS, TAU, WIDTH } from './config.js';
+import { HEIGHT, ORBIT, PALETTE as C, POWERS, TAU, WAVES, WIDTH } from './config.js';
 import { drawBossSweep } from './bosses.js';
 import { drawEnemyWarning } from './enemies.js';
 import { drawEffects, shakeCamera, springScale } from './effects.js';
@@ -14,7 +14,7 @@ const aimProbe = {};
 export const buttons = {
   mute: { x: 1091, y: 735, w: 146, h: 40 },
   start: { x: 74, y: 467, w: 270, h: 61 },
-  restart: { x: 95, y: 552, w: 290, h: 64 }
+  restart: { x: 95, y: 584, w: 290, h: 64 }
 };
 export function contains(box, x, y) {
   return x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h;
@@ -81,6 +81,8 @@ function drawHud(ctx, game, sprites) {
     ctx.fillRect(381, y, 518, 12);
     ctx.fillStyle = C.hot;
     ctx.fillRect(381, y, 518 * hud.bossHp, 12);
+    type(ctx, hud.name, 381, y - 6, 15, C.gold);
+    type(ctx, Math.round(hud.bossHp * 100) + '%', 899, y - 6, 15, C.hot, 'right');
     type(ctx, game.boss.phase >= 2.65 && game.boss.phase < 4 ? 'SWEEP INCOMING' : hud.name, 640, y + 41, 21, C.hot, 'center');
   } else if (game.time < game.bannerUntil || game.waveEnd >= 0) {
     type(ctx, game.waveEnd >= 0 ? 'WAVE CLEARED' : hud.name, 640, 149, 25, C.gold, 'center');
@@ -93,6 +95,11 @@ function drawHud(ctx, game, sprites) {
   type(ctx, 'ORBITBREAKER', 47, 765, 27, C.ink, 'left', display);
   line(ctx, 298, 743, 298, 772, '#456475');
   type(ctx, hud.next, 326, 764, 21, C.muted);
+  const spec = WAVES[game.wave - 1];
+  let active = 0;
+  for (const enemy of game.enemies) if (enemy.active) active++;
+  const hostiles = (spec.count - (game.spawned ?? spec.count)) + active;
+  type(ctx, 'HOSTILES ' + String(hostiles).padStart(2, '0'), 830, 764, 19, C.muted, 'center');
   if (game.player.spread > 0) type(ctx, 'SPREAD', 1036, 764, 19, C.cyan, 'right');
   if (game.player.overcharge > 0) type(ctx, 'OVERCHARGE', 1036, 739, 18, C.cyan, 'right');
   button(ctx, buttons.mute, game.audio.muted ? 'M · MUTED' : 'M · SOUND', false);
@@ -112,6 +119,7 @@ function drawPlayer(ctx, game, sprites) {
   ctx.fillRect(x + 45, y + 1, 75, 5);
   ctx.fillStyle = C.cyan;
   ctx.fillRect(x + 45, y + 1, 75 * ship.charge, 5);
+  if (game.combo >= 2) type(ctx, game.combo + ' KILL STREAK', x, y + 30, 15, C.gold);
 }
 function drawPickups(ctx, game) {
   for (const item of game.pickups) {
@@ -168,8 +176,9 @@ function drawTitle(ctx, game, world, sprites) {
   type(ctx, 'Curve your shots around the planet.', 75, 389, 24, C.ink);
   type(ctx, 'Break the fleet hiding behind it.', 75, 422, 24, C.gold);
   button(ctx, buttons.start, 'LAUNCH  ↵', true);
-  type(ctx, '10 WAVES  •  5 ENEMY TYPES', 75, 582, 24, C.ink);
-  type(ctx, '2 BOSSES  •  3 POWER-UPS', 75, 614, 24, C.ink);
+  type(ctx, 'FLEET  DRIFTER · DART · SHIELDER · SPLITTER · SNIPER', 75, 556, 16, C.gold);
+  type(ctx, '10 WAVES  •  5 ENEMY TYPES', 75, 592, 24, C.ink);
+  type(ctx, '2 BOSSES  •  3 POWER-UPS', 75, 622, 24, C.ink);
   line(ctx, 75, 656, 1205, 656, '#6ca2ad75');
   type(ctx, 'A / D OR ← / →   STEER     W / S   AIM OUT / IN', 75, 690, 18, C.muted);
   type(ctx, 'MOUSE  AIM + AUTO-ORBIT   SPACE / CLICK  FIRE   HOLD + RELEASE  HEAVY SHOT', 75, 723, 18, C.ink);
@@ -200,6 +209,11 @@ function drawEnd(ctx, game, world) {
   type(ctx, game.hud.score, 89, 452, 85, C.ink);
   type(ctx, 'WAVES CLEARED  ' + game.cleared + '/10', 95, 506, 22, C.gold);
   type(ctx, 'BEST COMBO  ×' + game.bestCombo, 413, 506, 22, C.cyan);
+  type(ctx, 'KILLS  ' + game.kills, 660, 506, 22, C.gold);
+  type(ctx, '×5 KILLS  ' + game.topKills, 95, 544, 22, C.gold);
+  const grade = game.score >= 55000 ? 'S' : game.score >= 40000 ? 'A' : game.score >= 25000 ? 'B' : game.score >= 12000 ? 'C' : 'D';
+  type(ctx, 'GRADE', 520, 363, 25, C.muted);
+  type(ctx, grade, 513, 452, 85, C.gold, 'left', display);
   button(ctx, buttons.restart, 'RESTART  /  R', true);
   button(ctx, buttons.mute, game.audio.muted ? 'M · MUTED' : 'M · SOUND', false);
 }

@@ -23,7 +23,7 @@ const game = {
   state: 'title', time: 0, wave: 1, waveEnd: -1, bannerUntil: 0,
   score: 0, combo: 0, multiplier: 1, bestCombo: 0, cleared: 0,
   lives: LIVES, integrity: INTEGRITY, shield: 0,
-  message: '', messageUntil: 0, kills: 0, enemyId: 0, staged: false,
+  message: '', messageUntil: 0, kills: 0, topKills: 0, enemyId: 0, staged: false,
   random: random(seed), player: {}, boss: { active: false },
   projectiles: createProjectiles(), enemies: createEnemies(), effects: createEffects(),
   pickups: pool(12, () => ({ active: false })), audio: createAudio(), hud: {}, hudDirty: true
@@ -39,7 +39,7 @@ function resetRun() {
   accumulator = 0;
   game.staged = false;
   game.state = 'play';
-  game.time = game.score = game.combo = game.bestCombo = game.cleared = game.kills = 0;
+  game.time = game.score = game.combo = game.bestCombo = game.cleared = game.kills = game.topKills = 0;
   game.shield = game.messageUntil = 0;
   game.multiplier = 1;
   game.lives = LIVES;
@@ -147,6 +147,7 @@ function registerKill(enemy, base) {
   game.bestCombo = Math.max(game.combo, game.bestCombo);
   const distance = Math.hypot(enemy.x - CX, enemy.y - CY);
   game.multiplier = distance < 161 ? 5 : distance < 221 ? 4 : distance < 282 ? 3 : distance < 375 ? 2 : 1;
+  if (game.multiplier === 5) game.topKills++;
   const earned = base * game.multiplier;
   game.score += earned;
   game.kills++;

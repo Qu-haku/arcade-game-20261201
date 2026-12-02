@@ -44,6 +44,10 @@ export function stageShot(game, name) {
   game.integrity = name === 'gameover' ? 0 : 68;
   game.score = name === 'boss' ? 18750 : 48275;
   game.bestCombo = name === 'boss' ? 12 : 31;
+  game.combo = name === 'boss' ? 9 : 12;
+  game.spawned = name === 'boss' ? 1 : 15;
+  if (name === 'gameover') game.kills = 86;
+  if (name === 'gameover') game.topKills = 11;
   game.multiplier = name === 'boss' ? 3 : 4;
   game.message = 'STAR CORE LOST';
   game.shield = name === 'cover' ? 2 : 0;
@@ -66,7 +70,7 @@ export function stageShot(game, name) {
     spawnEnemy(game, 1, 421, 218);
     spawnEnemy(game, 1, 1070, 420);
     spawnEnemy(game, 0, 330, 472);
-    spawnEnemy(game, 2, 868, 332);
+    spawnEnemy(game, 2, 795, 310);
     const sniper = spawnEnemy(game, 4, 1024, 244);
     sniper.warning = .5;
     sniper.warnAngle = 2.39;
@@ -77,8 +81,8 @@ export function stageShot(game, name) {
     pickup.y = 590;
     launch(game, 853, 489, 3.44, 630, 0, 22);
     launch(game, 798, 577, 3.90, 650, 0, 22);
-    impact(game, 2, 397, 449, '#ffb681', '+1,000');
-    impact(game, 1, 916, 385, '#a6fff1', '+600');
+    impact(game, 1, 397, 449, '#ffb681', '+200');
+    impact(game, 2, 848, 362, '#a6fff1', 'CORE ×4 +1,000');
   } else {
     spawnBoss(game);
     const boss = game.boss;
