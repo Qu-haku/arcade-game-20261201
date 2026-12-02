@@ -1,4 +1,4 @@
-import { HEIGHT, ORBIT, PALETTE as C, POWERS, TAU, WAVES, WIDTH } from './config.js';
+import { HEIGHT, ORBIT, PALETTE as C, POWERS, TAU, UPGRADES, WIDTH } from './config.js';
 import { drawBossSweep } from './bosses.js';
 import { drawEnemyWarning } from './enemies.js';
 import { drawEffects, shakeCamera, springScale } from './effects.js';
@@ -16,6 +16,11 @@ export const buttons = {
   start: { x: 74, y: 467, w: 270, h: 61 },
   restart: { x: 95, y: 584, w: 290, h: 64 }
 };
+export const upgradeCards = [
+  { x: 110, y: 336, w: 340, h: 216 },
+  { x: 470, y: 336, w: 340, h: 216 },
+  { x: 830, y: 336, w: 340, h: 216 }
+];
 export function contains(box, x, y) {
   return x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h;
 }
@@ -95,11 +100,6 @@ function drawHud(ctx, game, sprites) {
   type(ctx, 'ORBITBREAKER', 47, 765, 27, C.ink, 'left', display);
   line(ctx, 298, 743, 298, 772, '#456475');
   type(ctx, hud.next, 326, 764, 21, C.muted);
-  const spec = WAVES[game.wave - 1];
-  let active = 0;
-  for (const enemy of game.enemies) if (enemy.active) active++;
-  const hostiles = (spec.count - (game.spawned ?? spec.count)) + active;
-  type(ctx, 'HOSTILES ' + String(hostiles).padStart(2, '0'), 830, 764, 19, C.muted, 'center');
   if (game.player.spread > 0) type(ctx, 'SPREAD', 1036, 764, 19, C.cyan, 'right');
   if (game.player.overcharge > 0) type(ctx, 'OVERCHARGE', 1036, 739, 18, C.cyan, 'right');
   button(ctx, buttons.mute, game.audio.muted ? 'M · MUTED' : 'M · SOUND', false);
@@ -176,9 +176,8 @@ function drawTitle(ctx, game, world, sprites) {
   type(ctx, 'Curve your shots around the planet.', 75, 389, 24, C.ink);
   type(ctx, 'Break the fleet hiding behind it.', 75, 422, 24, C.gold);
   button(ctx, buttons.start, 'LAUNCH  ↵', true);
-  type(ctx, 'FLEET  DRIFTER · DART · SHIELDER · SPLITTER · SNIPER', 75, 556, 16, C.gold);
-  type(ctx, '10 WAVES  •  5 ENEMY TYPES', 75, 592, 24, C.ink);
-  type(ctx, '2 BOSSES  •  3 POWER-UPS', 75, 622, 24, C.ink);
+  type(ctx, '10 WAVES  •  5 ENEMY TYPES', 75, 582, 24, C.ink);
+  type(ctx, '2 BOSSES  •  3 POWER-UPS', 75, 614, 24, C.ink);
   line(ctx, 75, 656, 1205, 656, '#6ca2ad75');
   type(ctx, 'A / D OR ← / →   STEER     W / S   AIM OUT / IN', 75, 690, 18, C.muted);
   type(ctx, 'MOUSE  AIM + AUTO-ORBIT   SPACE / CLICK  FIRE   HOLD + RELEASE  HEAVY SHOT', 75, 723, 18, C.ink);
@@ -211,11 +210,30 @@ function drawEnd(ctx, game, world) {
   type(ctx, 'BEST COMBO  ×' + game.bestCombo, 413, 506, 22, C.cyan);
   type(ctx, 'KILLS  ' + game.kills, 660, 506, 22, C.gold);
   type(ctx, '×5 KILLS  ' + game.topKills, 95, 544, 22, C.gold);
+  type(ctx, 'ACCURACY  ' + (game.fired ? Math.round(game.hits / game.fired * 100) : 0) + '%', 413, 544, 22, C.cyan);
   const grade = game.score >= 55000 ? 'S' : game.score >= 40000 ? 'A' : game.score >= 25000 ? 'B' : game.score >= 12000 ? 'C' : 'D';
   type(ctx, 'GRADE', 520, 363, 25, C.muted);
   type(ctx, grade, 513, 452, 85, C.gold, 'left', display);
   button(ctx, buttons.restart, 'RESTART  /  R', true);
   button(ctx, buttons.mute, game.audio.muted ? 'M · MUTED' : 'M · SOUND', false);
+}
+function drawUpgrade(ctx, game) {
+  ctx.fillStyle = '#05090fdd';
+  ctx.fillRect(0, 106, WIDTH, 618);
+  type(ctx, 'WAVE ' + game.cleared + ' CLEARED', 640, 218, 44, C.gold, 'center', display);
+  type(ctx, 'CHOOSE AN UPGRADE', 640, 272, 25, C.ink, 'center');
+  for (let i = 0; i < game.choices.length; i++) {
+    const card = upgradeCards[i];
+    const up = UPGRADES[game.choices[i]];
+    ctx.fillStyle = '#0d1622';
+    ctx.fillRect(card.x, card.y, card.w, card.h);
+    ctx.strokeStyle = '#456475';
+    ctx.strokeRect(card.x + .5, card.y + .5, card.w - 1, card.h - 1);
+    type(ctx, String(i + 1), card.x + 28, card.y + 58, 30, C.cyan);
+    type(ctx, up.name, card.x + 24, card.y + 118, 25, C.ink, 'left', display);
+    type(ctx, up.desc, card.x + 24, card.y + 158, 17, C.muted);
+    type(ctx, 'PRESS ' + (i + 1) + ' OR CLICK', card.x + card.w / 2, card.y + 192, 15, C.muted, 'center');
+  }
 }
 export function drawFrame(ctx, game, world, sprites, reduced) {
   if (game.hudDirty) refreshHud(game);
@@ -224,5 +242,9 @@ export function drawFrame(ctx, game, world, sprites, reduced) {
   else if (game.state === 'play') {
     drawBattle(ctx, game, world, sprites, reduced);
     drawHud(ctx, game, sprites);
+  } else if (game.state === 'upgrade') {
+    drawBattle(ctx, game, world, sprites, reduced);
+    drawHud(ctx, game, sprites);
+    drawUpgrade(ctx, game);
   } else drawEnd(ctx, game, world);
 }

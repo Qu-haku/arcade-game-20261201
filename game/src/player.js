@@ -26,14 +26,15 @@ function fireVolley(game, heavy) {
   const ship = game.player;
   const upgraded = ship.overcharge > 0;
   const gravity = heavy ? (upgraded ? OVERCHARGE_GRAVITY : HEAVY_GRAVITY) : LIGHT_GRAVITY;
-  const damage = heavy ? (upgraded ? OVERCHARGE_DAMAGE : HEAVY_DAMAGE) : LIGHT_DAMAGE;
+  const damage = heavy ? (upgraded ? OVERCHARGE_DAMAGE : HEAVY_DAMAGE) + game.mods.heavyDamage : LIGHT_DAMAGE;
   const speed = heavy ? HEAVY_SPEED : BULLET_SPEED;
   launch(game, ship.x, ship.y, ship.aim, speed, gravity, damage, heavy);
   if (ship.spread > 0) {
     launch(game, ship.x, ship.y, ship.aim - .19, speed, gravity, damage, heavy);
     launch(game, ship.x, ship.y, ship.aim + .19, speed, gravity, damage, heavy);
   }
-  ship.cooldown = FIRE_RATE;
+  game.fired += ship.spread > 0 ? 3 : 1;
+  ship.cooldown = FIRE_RATE * game.mods.fireRate;
   ship.kick = .18;
   game.audio.play(heavy ? 'charge' : 'shoot');
 }
@@ -50,9 +51,9 @@ export function updatePlayer(game, input, dt) {
   ship.overcharge = Math.max(0, ship.overcharge - dt);
   ship.spread = Math.max(0, ship.spread - dt);
   const held = input.mouse || input.keys.has('Space');
-  ship.charge = held ? Math.min(1, (game.time - input.holdStart) / CHARGE_TIME) : 0;
+  ship.charge = held ? Math.min(1, (game.time - input.holdStart) / (CHARGE_TIME * game.mods.chargeTime)) : 0;
   if (input.release >= game.time) {
-    if (input.heldFor >= CHARGE_TIME - dt) fireVolley(game, true);
+    if (input.heldFor >= CHARGE_TIME * game.mods.chargeTime - dt) fireVolley(game, true);
     input.release = -1;
   }
   if (ship.cooldown <= 0 && (input.consumePress(game.time) || (held && ship.charge < 1))) fireVolley(game, false);

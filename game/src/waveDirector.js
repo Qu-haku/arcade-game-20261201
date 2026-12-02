@@ -1,4 +1,4 @@
-import { FOES, WAVES, WAVE_BREATHER } from './config.js';
+import { FOES, UPGRADES, WAVES } from './config.js';
 import { spawnBoss } from './bosses.js';
 import { spawnFromEdge } from './enemies.js';
 
@@ -16,10 +16,6 @@ export function waveName(wave) {
 }
 export function updateDirector(game, victory) {
   const spec = WAVES[game.wave - 1];
-  if (game.waveEnd >= 0) {
-    if (game.time >= game.waveEnd) beginWave(game, game.wave + 1);
-    return;
-  }
   if (game.spawned < spec.count && game.time >= game.nextSpawn) {
     if (spec.boss) {
       spawnBoss(game);
@@ -37,5 +33,13 @@ export function updateDirector(game, victory) {
   game.cleared = game.wave;
   game.hudDirty = true;
   if (game.wave === WAVES.length) victory(game);
-  else game.waveEnd = game.time + WAVE_BREATHER;
+  else {
+    game.state = 'upgrade';
+    const picks = [];
+    while (picks.length < 3) {
+      const n = Math.floor(game.random() * UPGRADES.length);
+      if (!picks.includes(n)) picks.push(n);
+    }
+    game.choices = picks;
+  }
 }

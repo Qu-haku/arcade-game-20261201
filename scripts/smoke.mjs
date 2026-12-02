@@ -67,8 +67,9 @@ if (process.argv[2]) {
   const expected = {
     cover: ['SCORE', 'LIVES', 'WAVE', 'CORE INTEGRITY'],
     boss: ['05 / 10', 'RINGBREAKER', 'SWEEP INCOMING'],
-    gameover: ['GAME OVER', 'FINAL SCORE', '0048275'],
-    title: ['ORBIT', 'BREAKER', '10 WAVES  •  5 ENEMY TYPES', '2 BOSSES  •  3 POWER-UPS']
+    peak: ['SCORE', 'LIVES', 'WAVE', 'CORE INTEGRITY', 'RINGBREAKER', 'SWEEP INCOMING'],
+    upgrade: ['WAVE 8 CLEARED', 'CHOOSE AN UPGRADE', 'RAPID CYCLER', 'HEAVY CALIBRE', 'DEEP RESERVES'],
+    gameover: ['GAME OVER', 'FINAL SCORE', '0048275', 'KILLS  86', 'ACCURACY  65%']
   }[new URLSearchParams(process.argv[2]).get('shot')];
   const start = game.time;
   ticks(4);
@@ -113,7 +114,11 @@ function aim(angle) {
 }
 const observed = new Set();
 let firing = false;
-for (let i = 0; i < 1400 && game.wave < 2 && game.state === 'play'; i++) {
+for (let i = 0; i < 1400 && game.wave < 2 && (game.state === 'play' || game.state === 'upgrade'); i++) {
+  if (game.state === 'upgrade') {
+    key('keydown', 'Digit1');
+    continue;
+  }
   const enemy = game.enemies.find(enemy => enemy.active);
   if (enemy) {
     const angle = aimAt(enemy, false);
@@ -189,6 +194,7 @@ assert.equal(game.state, 'play');
 assert.equal(game.time, 0);
 console.log('Core destruction and same-event mouse restart');
 for (const wave of [5, 10]) {
+  if (game.state === 'upgrade') key('keydown', 'Digit2');
   beginWave(game, wave);
   game.nextSpawn = Infinity;
   game.spawned = 1;

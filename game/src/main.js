@@ -6,7 +6,7 @@ import { createEnemies, isArmourHit, spawnEnemy, updateEnemies } from './enemies
 import { createInput } from './input.js';
 import { resetPlayer, updatePlayer } from './player.js';
 import { createProjectiles, stepProjectiles } from './projectiles.js';
-import { buttons, contains, drawFrame } from './render.js';
+import { buttons, contains, drawFrame, upgradeCards } from './render.js';
 import { stageShot, titleTrails } from './shots.js';
 import { createSprites } from './sprites.js';
 import { beginWave, updateDirector } from './waveDirector.js';
@@ -23,7 +23,9 @@ const game = {
   state: 'title', time: 0, wave: 1, waveEnd: -1, bannerUntil: 0,
   score: 0, combo: 0, multiplier: 1, bestCombo: 0, cleared: 0,
   lives: LIVES, integrity: INTEGRITY, shield: 0,
-  message: '', messageUntil: 0, kills: 0, topKills: 0, enemyId: 0, staged: false,
+  message: '', messageUntil: 0, kills: 0, enemyId: 0, staged: false,
+  topKills: 0, fired: 0, hits: 0, choices: [],
+  mods: { fireRate: 1, chargeTime: 1, heavyDamage: 0, powerTime: 0 },
   random: random(seed), player: {}, boss: { active: false },
   projectiles: createProjectiles(), enemies: createEnemies(), effects: createEffects(),
   pickups: pool(12, () => ({ active: false })), audio: createAudio(), hud: {}, hudDirty: true
@@ -39,7 +41,10 @@ function resetRun() {
   accumulator = 0;
   game.staged = false;
   game.state = 'play';
-  game.time = game.score = game.combo = game.bestCombo = game.cleared = game.kills = game.topKills = 0;
+  game.time = game.score = game.combo = game.bestCombo = game.cleared = game.kills = 0;
+  game.topKills = game.fired = game.hits = 0;
+  game.choices = [];
+  game.mods = { fireRate: 1, chargeTime: 1, heavyDamage: 0, powerTime: 0 };
   game.shield = game.messageUntil = 0;
   game.multiplier = 1;
   game.lives = LIVES;
@@ -56,6 +61,21 @@ function resetRun() {
   beginWave(game, 1);
   drawFrame(ctx, game, world, sprites, reduced);
 }
+function applyUpgrade(game, index) {
+  switch (index) {
+    case 0: game.mods.fireRate *= .75; break;
+    case 1: game.mods.chargeTime *= .7; break;
+    case 2: game.mods.heavyDamage += 1.25; break;
+    case 3: game.integrity = Math.min(INTEGRITY, game.integrity + 30); break;
+    case 4: game.shield += 2; break;
+    case 5: game.mods.powerTime += 5; break;
+  }
+  input.clear();
+  game.state = 'play';
+  beginWave(game, game.wave + 1);
+  game.hudDirty = true;
+  game.audio.play('pickup');
+}
 function action(code, x, y) {
   game.audio.unlock();
   const click = code === 'Click';
@@ -71,6 +91,13 @@ function action(code, x, y) {
   if ((game.state === 'over' || game.state === 'victory') &&
       (code === 'KeyR' || code === 'Enter' || (click && contains(buttons.restart, x, y)))) {
     resetRun();
+    return true;
+  }
+  if (game.state === 'upgrade') {
+    let pick = -1;
+    if (code === 'Click') pick = game.choices.findIndex((_, i) => contains(upgradeCards[i], x, y));
+    else pick = ['Digit1', 'Digit2', 'Digit3'].indexOf(code);
+    if (pick >= 0 && game.choices[pick] !== undefined) applyUpgrade(game, game.choices[pick]);
     return true;
   }
   return game.state !== 'play' || frozen;
@@ -122,7 +149,7 @@ function dropPickup(game, x, y) {
     const angle = Math.atan2(y - CY, x - CX);
     item.x = CX + Math.cos(angle) * ORBIT;
     item.y = CY + Math.sin(angle) * ORBIT;
-    item.life = POWER_TIME;
+    item.life = POWER_TIME + game.mods.powerTime;
     break;
   }
 }
@@ -133,9 +160,9 @@ function updatePickups(game, dt) {
     if (item.life <= 0) item.active = false;
     else if (Math.hypot(item.x - game.player.x, item.y - game.player.y) < 36) {
       item.active = false;
-      if (item.type === 0) game.player.spread = POWER_TIME;
+      if (item.type === 0) game.player.spread = POWER_TIME + game.mods.powerTime;
       if (item.type === 1) game.shield = 3;
-      if (item.type === 2) game.player.overcharge = POWER_TIME;
+      if (item.type === 2) game.player.overcharge = POWER_TIME + game.mods.powerTime;
       impact(game, 0, item.x, item.y, PALETTE.cyan, POWERS[item.type]);
       game.audio.play('pickup');
       game.hudDirty = true;
@@ -156,6 +183,7 @@ function registerKill(enemy, base) {
   impact(game, enemy.type >= 6 ? 2 : 1, enemy.x, enemy.y, enemy.color, '+' + earned.toLocaleString('en-US'));
 }
 function hitEnemy(game, enemy, shot, x, y) {
+  game.hits++;
   if (isArmourHit(enemy, x, y)) {
     impact(game, 0, x, y, PALETTE.gold, 'ARMOUR');
     return false;

@@ -34,29 +34,32 @@ export function titleTrails(game) {
 }
 export function stageShot(game, name) {
   if (name === 'title') return true;
-  if (!['cover', 'boss', 'gameover'].includes(name)) return false;
+  if (!['cover', 'boss', 'gameover', 'peak', 'upgrade'].includes(name)) return false;
   for (const shot of game.projectiles) shot.active = false;
-  game.state = name === 'gameover' ? 'over' : 'play';
+  game.state = name === 'gameover' ? 'over' : name === 'upgrade' ? 'upgrade' : 'play';
   game.time = 24;
-  game.wave = name === 'boss' ? 5 : 8;
-  game.cleared = name === 'boss' ? 4 : 7;
+  game.wave = name === 'boss' || name === 'peak' ? 5 : 8;
+  game.cleared = game.wave === 5 ? 4 : name === 'upgrade' ? 8 : 7;
   game.lives = name === 'gameover' ? 0 : 2;
   game.integrity = name === 'gameover' ? 0 : 68;
-  game.score = name === 'boss' ? 18750 : 48275;
+  game.score = name === 'peak' ? 21480 : name === 'boss' ? 18750 : 48275;
   game.bestCombo = name === 'boss' ? 12 : 31;
-  game.combo = name === 'boss' ? 9 : 12;
-  game.spawned = name === 'boss' ? 1 : 15;
-  if (name === 'gameover') game.kills = 86;
-  if (name === 'gameover') game.topKills = 11;
   game.multiplier = name === 'boss' ? 3 : 4;
-  game.message = 'STAR CORE LOST';
-  game.shield = name === 'cover' ? 2 : 0;
+  game.message = name === 'upgrade' ? '' : 'STAR CORE LOST';
+  game.shield = name === 'cover' || name === 'peak' ? 2 : 0;
   game.staged = true;
   game.player.charge = .74;
-  game.player.spread = name === 'cover' ? 6 : 0;
+  game.player.spread = game.shield ? 6 : 0;
   placePlayer(game.player, name === 'boss' ? 2.30 : 1.95);
   game.player.aim = name === 'boss' ? -.32 : 3.82;
-  if (name === 'gameover') return true;
+  if (name === 'gameover') {
+    game.kills = 86;
+    game.topKills = 11;
+    game.fired = 214;
+    game.hits = 139;
+    return true;
+  }
+  game.combo = name === 'boss' ? 9 : 12;
   if (name === 'cover') {
     const lead = arc(game, 1.92, 268, 2.34, 75, true);
     const heading = Math.atan2(lead.vy, lead.vx);
@@ -70,7 +73,7 @@ export function stageShot(game, name) {
     spawnEnemy(game, 1, 421, 218);
     spawnEnemy(game, 1, 1070, 420);
     spawnEnemy(game, 0, 330, 472);
-    spawnEnemy(game, 2, 795, 310);
+    spawnEnemy(game, 2, 868, 332);
     const sniper = spawnEnemy(game, 4, 1024, 244);
     sniper.warning = .5;
     sniper.warnAngle = 2.39;
@@ -81,9 +84,9 @@ export function stageShot(game, name) {
     pickup.y = 590;
     launch(game, 853, 489, 3.44, 630, 0, 22);
     launch(game, 798, 577, 3.90, 650, 0, 22);
-    impact(game, 1, 397, 449, '#ffb681', '+200');
-    impact(game, 2, 848, 362, '#a6fff1', 'CORE ×4 +1,000');
-  } else {
+    impact(game, 2, 397, 449, '#ffb681', '+1,000');
+    impact(game, 1, 916, 385, '#a6fff1', '+600');
+  } else if (name === 'boss') {
     spawnBoss(game);
     const boss = game.boss;
     boss.phase = 3.3;
@@ -96,6 +99,49 @@ export function stageShot(game, name) {
     arc(game, 2.3, 268, -1.85, 14, false);
     impact(game, 2, 914, 286, '#ff9c80', '+750');
     launch(game, 816, 511, 2.72, 620, 0, 25);
+  } else if (name === 'peak') {
+    placePlayer(game.player, 2.30);
+    game.player.aim = -.32;
+    spawnBoss(game);
+    const boss = game.boss;
+    boss.phase = 3.3;
+    boss.warnAngle = 2.55;
+    boss.hp = Math.round(boss.maxHp * .55);
+    spawnEnemy(game, 2, 795, 310);
+    spawnEnemy(game, 1, 421, 218);
+    spawnEnemy(game, 0, 330, 472);
+    const sniper = spawnEnemy(game, 4, 1024, 244);
+    sniper.warning = .5;
+    sniper.warnAngle = 2.39;
+    arc(game, 2.30, 269, -2.29, 62, true);
+    arc(game, 2.30, 269, -2.03, 37, false);
+    arc(game, -.8, 250, 2.12, 42, true);
+    arc(game, -.82, 260, 2.08, 36, false);
+    arc(game, 2.3, 268, -1.85, 14, false);
+    arc(game, 1.92, 268, 2.34, 75, true);
+    arc(game, -.35, 250, -2.09, 36, true);
+    impact(game, 2, 848, 362, '#a6fff1', 'CORE ×4 +1,000');
+    impact(game, 1, 397, 449, '#ffb681', '+200');
+    const pickup = game.pickups[0];
+    pickup.active = true;
+    pickup.type = 2;
+    pickup.x = 864;
+    pickup.y = 590;
+    launch(game, 853, 489, 3.44, 630, 0, 22);
+    launch(game, 798, 577, 3.90, 650, 0, 22);
+  } else if (name === 'upgrade') {
+    game.kills = 86;
+    placePlayer(game.player, 1.95);
+    game.player.aim = 3.82;
+    game.choices = [0, 2, 5];
+    arc(game, 1.92, 268, 2.34, 75, true);
+    arc(game, 1.91, 273, 2.26, 54, true);
+    arc(game, -.35, 250, -2.09, 36, true);
+    const pickup = game.pickups[0];
+    pickup.active = true;
+    pickup.type = 0;
+    pickup.x = 864;
+    pickup.y = 590;
   }
   tickEffects(game.effects, .14);
   game.effects.trauma = game.effects.stop = 0;

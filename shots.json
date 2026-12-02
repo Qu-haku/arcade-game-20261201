@@ -1,6 +1,6 @@
 [
-  { "name": "1-cover.jpg", "query": "?shot=cover&seed=1" },
-  { "name": "2-boss.jpg", "query": "?shot=boss&seed=1" },
-  { "name": "3-title.jpg", "query": "?shot=title&seed=1" },
+  { "name": "1-peak.jpg", "query": "?shot=peak&seed=1" },
+  { "name": "2-upgrade.jpg", "query": "?shot=upgrade&seed=1" },
+  { "name": "3-combat.jpg", "query": "?shot=cover&seed=1" },
   { "name": "4-gameover.jpg", "query": "?shot=gameover&seed=1" }
 ]

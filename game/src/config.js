@@ -1,7 +1,8 @@
 /* ORBITBREAKER — systems index (all tuning values live in this file):
    Scoring: foe score x risk multiplier by kill distance from the core (x5 <161, x4 <221, x3 <282, x2 <375, else x1).
-   Combo +1 per kill, resets when the ship or the core is hit. A power-up drops every 6 kills, lasts 10s:
-   SPREAD (3-way shot), AEGIS (shield blocks 3 core hits), OVERCHARGE (heavy shot damage 3.75 -> 5.8).
+   Combo +1 per kill, resets when the ship or the core is hit. The results screen grades the run (S/A/B/C/D) with kills, x5 kills and accuracy (hits / shots fired).
+   A power-up drops every 6 kills, lasts 10s: SPREAD (3-way shot), AEGIS (shield blocks 3 core hits), OVERCHARGE (heavy shot damage 3.75 -> 5.8).
+   After each cleared wave the player drafts 1 of 3 upgrades (UPGRADES) — fire rate, charge speed, heavy damage, core repair, shield, power-up duration — so every run builds differently.
    10 waves (WAVES: pressure, roster, count; foe HP x1.15 per wave), 5 foe types + SPLITTER fragments (FOES),
    2 bosses (BOSSES: RINGBREAKER sweep .43 / STAR EATER .61; core damage 25 / 34). Core integrity 100, lives 3. */
 export const WIDTH = 1280;
@@ -64,6 +65,14 @@ export const BOSSES = [
   { name: 'STAR EATER', hpBase: 18, color: '#ff9cc7', sweep: .61, coreDamage: 34 }
 ];
 export const POWERS = ['SPREAD', 'AEGIS', 'OVERCHARGE'];
+export const UPGRADES = [
+  { name: 'RAPID CYCLER', desc: 'FIRE RATE +33%' },
+  { name: 'FAST CHARGE', desc: 'HEAVY CHARGE 30% FASTER' },
+  { name: 'HEAVY CALIBRE', desc: 'HEAVY DAMAGE +1.25' },
+  { name: 'CORE PLATING', desc: 'REPAIR CORE +30' },
+  { name: 'AEGIS RESERVE', desc: 'SHIELD +2 BLOCKS' },
+  { name: 'DEEP RESERVES', desc: 'POWER-UPS LAST +5S' }
+];
 export const FEEDBACK = [
   { trauma: .16, stop: 0, count: 4 },
   { trauma: .42, stop: .05, count: 10 },
