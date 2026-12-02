@@ -1,4 +1,4 @@
-import { CX, CY, HP_GROWTH, TAU } from './config.js';
+import { BOSSES, CX, CY, HP_GROWTH, TAU } from './config.js';
 import { segmentTime } from './projectiles.js';
 
 export function spawnBoss(game) {
@@ -9,7 +9,7 @@ export function spawnBoss(game) {
   boss.phase = 0;
   boss.attack = 0;
   boss.warnAngle = .49;
-  boss.hp = boss.maxHp = Math.round(18 * HP_GROWTH ** (game.wave - 1));
+  boss.hp = boss.maxHp = Math.round(BOSSES[final ? 1 : 0].hpBase * HP_GROWTH ** (game.wave - 1));
   boss.x = 960;
   boss.y = 235;
   let index = 0;
@@ -19,7 +19,7 @@ export function spawnBoss(game) {
     part.active = true;
     part.type = 6 + index;
     part.id = ++game.enemyId;
-    part.color = final ? '#ff9cc7' : '#ff947b';
+    part.color = BOSSES[final ? 1 : 0].color;
     part.radius = index === 0 ? 48 : 30;
     part.x = boss.x;
     part.y = boss.y + (index === 1 ? -71 : index === 2 ? 71 : 0);
@@ -60,7 +60,7 @@ export function updateBoss(game, dt, hitCore, hitPlayer) {
   const y = boss.y + Math.sin(angle) * 1450;
   if (!boss.coreHit && segmentTime(boss.x, boss.y, x, y, CX, CY, 93) !== Infinity) {
     boss.coreHit = true;
-    hitCore(game, boss.final ? 34 : 25);
+    hitCore(game, BOSSES[boss.final ? 1 : 0].coreDamage);
   }
   const ship = game.player;
   if (game.state === 'play' && !boss.shipHit && ship.grace <= 0 && segmentTime(boss.x, boss.y, x, y, ship.x, ship.y, 27) !== Infinity) {
@@ -69,7 +69,7 @@ export function updateBoss(game, dt, hitCore, hitPlayer) {
   }
 }
 function sweepAngle(boss) {
-  const width = boss.final ? .61 : .43;
+  const width = BOSSES[boss.final ? 1 : 0].sweep;
   return boss.warnAngle + (Math.min(1, Math.max(0, boss.phase - 4)) * 2 - 1) * width;
 }
 export function drawBossSweep(ctx, boss) {
@@ -77,7 +77,7 @@ export function drawBossSweep(ctx, boss) {
   ctx.save();
   ctx.translate(boss.x, boss.y);
   if (boss.phase < 4) {
-    const width = boss.final ? .61 : .43;
+    const width = BOSSES[boss.final ? 1 : 0].sweep;
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.arc(0, 0, 1450, boss.warnAngle - width, boss.warnAngle + width);

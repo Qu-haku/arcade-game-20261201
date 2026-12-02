@@ -53,6 +53,10 @@ export const WAVES = [
   { pressure: .74, roster: [1, 0, 3, 2, 4], count: 14 },
   { pressure: .95, boss: 'STAR EATER', count: 1 }
 ];
+export const BOSSES = [
+  { name: 'RINGBREAKER', hpBase: 18, color: '#ff947b', sweep: .43, coreDamage: 25 },
+  { name: 'STAR EATER', hpBase: 18, color: '#ff9cc7', sweep: .61, coreDamage: 34 }
+];
 export const POWERS = ['SPREAD', 'AEGIS', 'OVERCHARGE'];
 export const FEEDBACK = [
   { trauma: .16, stop: 0, count: 4 },
